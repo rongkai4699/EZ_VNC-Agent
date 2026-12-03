@@ -7,7 +7,7 @@
 
 # VNC123-Agent
 
-A Windows x64 VNC tunnel agent that connects to the Gateway and relays traffic to a VNC Server through a local UltraVNC Repeater.
+A Windows x64 VNC tunnel agent. It connects outbound to VNC123-Gateway and manages a local UltraVNC 1.8.3.1 Repeater to forward Viewer connections to the target VNC server.
 
 **[Download Windows x64](https://github.com/s46991555/VNC123-Agent/releases/latest/download/VNC123-Agent-win-x64.zip)** · [Releases and SHA-256](https://github.com/s46991555/VNC123-Agent/releases) · [Build status](https://github.com/s46991555/VNC123-Agent/actions/workflows/release.yml)
 
@@ -20,6 +20,12 @@ Choose **繁體中文** or **English** from the top-right menu. Traditional Chin
 - The Agent connects to the Gateway using a shared random token.
 - On compatible Gateways, HTTP mode uses WebSocket streaming with HTTP polling fallback.
 - The launcher manages the tunnel and the local UltraVNC Repeater as a Windows service.
+
+## Compatibility and audio
+
+The Agent forwards TCP connections to the target through UltraVNC Repeater Mode I. The target can be VNC123-Server or another VNC server that agrees on standard RFB and authentication with the viewer. Available features depend on both endpoints. [VNC server compatibility](https://github.com/s46991555/VNC123-Viewer/blob/main/README.en.md#vnc-server-compatibility)
+
+With VNC123-Server and VNC123-Viewer, the Agent can forward the desktop and system audio over the same Gateway/Agent route. The Repeater must be able to reach the Server's desktop port (TCP `5900` by default) and audio port (TCP `5910` by default).
 
 ## Quick start
 

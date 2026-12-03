@@ -7,7 +7,7 @@
 
 # VNC123-Agent
 
-Windows x64 的 VNC 隧道代理。主動連線到 Gateway，並透過本機 UltraVNC Repeater 轉送到 VNC Server。
+Windows x64 的 VNC 隧道代理。主動連線到 VNC123-Gateway，管理本機 UltraVNC 1.8.3.1 Repeater，並將 Viewer 的連線轉送到目標 VNC Server。
 
 **[下載 Windows x64](https://github.com/s46991555/VNC123-Agent/releases/latest/download/VNC123-Agent-win-x64.zip)** · [Releases 與 SHA-256](https://github.com/s46991555/VNC123-Agent/releases) · [建置狀態](https://github.com/s46991555/VNC123-Agent/actions/workflows/release.yml)
 
@@ -22,6 +22,12 @@ Windows x64 的 VNC 隧道代理。主動連線到 Gateway，並透過本機 Ult
 - Agent 主動連到 Gateway，兩端使用相同的隨機 Token。
 - 使用 HTTP 模式時，可與支援串流的 Gateway 透過 WebSocket 傳輸，並相容 HTTP 輪詢。
 - 透過 Windows 服務管理本機 Repeater 和隧道程序，可在控制台啟動、停止、刪除服務及查看日誌。
+
+## 相容性與音訊
+
+Agent 透過 UltraVNC Repeater 的 Mode I 將 TCP 連線轉送到目標。目標可以是 VNC123-Server 或其他能與 Viewer 協商標準 RFB 和驗證方式的 VNC Server。可用功能取決於連線兩端。 [VNC Server 相容性](https://github.com/s46991555/VNC123-Viewer#vnc-server-相容性)
+
+使用 VNC123-Server 與 VNC123-Viewer 時，Agent 可透過同一條 Gateway／Agent 隧道路徑轉送畫面與系統音訊。Repeater 需能連到 Server 的桌面埠（預設 TCP `5900`）和音訊埠（預設 TCP `5910`）。
 
 ## 快速部署
 
