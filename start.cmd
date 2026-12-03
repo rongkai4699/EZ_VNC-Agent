@@ -1,2 +1,2 @@
 @echo off
-start "" "%~dp0VNC123-Agent.exe"
+start "" "%~dp0EZ_VNC-Agent.exe"

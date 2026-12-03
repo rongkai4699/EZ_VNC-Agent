@@ -5,13 +5,13 @@
 </details>
 </div>
 
-# VNC123-Agent
+# EZ_VNC-Agent
 
-A Windows x64 VNC tunnel agent. It connects outbound to VNC123-Gateway and manages a local UltraVNC 1.8.3.1 Repeater to forward Viewer connections to the target VNC server.
+A Windows x64 VNC tunnel agent. It connects outbound to EZ_VNC-Gateway and manages a local UltraVNC 1.8.3.1 Repeater to forward Viewer connections to the target VNC server.
 
-**[Download Windows x64](https://github.com/s46991555/VNC123-Agent/releases/latest/download/VNC123-Agent-win-x64.zip)** · [Releases and SHA-256](https://github.com/s46991555/VNC123-Agent/releases) · [Build status](https://github.com/s46991555/VNC123-Agent/actions/workflows/release.yml)
+**[Download Windows x64](https://github.com/s46991555/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip)** · [Releases and SHA-256](https://github.com/s46991555/EZ_VNC-Agent/releases) · [Build status](https://github.com/s46991555/EZ_VNC-Agent/actions/workflows/release.yml)
 
-![VNC123-Agent window with the English language option selected](docs/screenshots/main-window.en.jpg)
+![EZ_VNC-Agent window with the English language option selected](docs/screenshots/main-window.en.jpg)
 
 Choose **繁體中文** or **English** from the top-right menu. Traditional Chinese is the default. Your choice applies immediately and is restored the next time you open the application. Keep `Data/ui-language.txt` when upgrading to retain the setting.
 
@@ -22,17 +22,17 @@ This setup is intended for authorized remote maintenance across segmented IT and
 ~~~mermaid
 flowchart LR
     subgraph IT ["IT network"]
-        Viewer["VNC123-Viewer"] -->|"TCP 5901"| Gateway["VNC123-Gateway"]
+        Viewer["EZ_VNC-Viewer"] -->|"TCP 5901"| Gateway["EZ_VNC-Gateway"]
     end
     subgraph OT ["OT network"]
-        Agent["VNC123-Agent"]
+        Agent["EZ_VNC-Agent"]
         Agent -->|"UltraVNC Mode I Repeater"| Server["VNC Server"]
     end
     Gateway <-->|"HTTP / WebSocket TCP 8080"| Firewall["Firewall"]
     Firewall <--> Agent
 ~~~
 
-Viewer connects to Gateway on TCP `5901`. Agent initiates an outbound connection through the firewall to Gateway on TCP `8080`. After the tunnel is established, traffic flows in both directions. Both Gateway ports are defaults. Agent reaches Server through the local UltraVNC Mode I Repeater. The default Server ports are TCP `5900` for the desktop and TCP `5910` for VNC123 system audio.
+Viewer connects to Gateway on TCP `5901`. Agent initiates an outbound connection through the firewall to Gateway on TCP `8080`. After the tunnel is established, traffic flows in both directions. Both Gateway ports are defaults. Agent reaches Server through the local UltraVNC Mode I Repeater. The default Server ports are TCP `5900` for the desktop and TCP `5910` for EZ_VNC system audio.
 
 ## Features
 
@@ -42,16 +42,16 @@ Viewer connects to Gateway on TCP `5901`. Agent initiates an outbound connection
 
 ## Compatibility and audio
 
-The Agent forwards TCP connections to the target through UltraVNC Repeater Mode I. The target can be VNC123-Server or another VNC server that agrees on standard RFB and authentication with the viewer. Available features depend on both endpoints. [VNC server compatibility](https://github.com/s46991555/VNC123-Viewer/blob/main/README.en.md#vnc-server-compatibility)
+The Agent forwards TCP connections to the target through UltraVNC Repeater Mode I. The target can be EZ_VNC-Server or another VNC server that agrees on standard RFB and authentication with the viewer. Available features depend on both endpoints. [VNC server compatibility](https://github.com/s46991555/EZ_VNC-Viewer/blob/main/README.en.md#vnc-server-compatibility)
 
-With VNC123-Server and VNC123-Viewer, the Agent can forward the desktop and system audio over the same Gateway/Agent route. The Repeater must be able to reach the Server's desktop port (TCP `5900` by default) and audio port (TCP `5910` by default).
+With EZ_VNC-Server and EZ_VNC-Viewer, the Agent can forward the desktop and system audio over the same Gateway/Agent route. The Repeater must be able to reach the Server's desktop port (TCP `5900` by default) and audio port (TCP `5910` by default).
 
 ## Quick start
 
-1. Extract the ZIP and open `VNC123-Agent.exe`. The first launch creates `config.json` automatically.
+1. Extract the ZIP and open `EZ_VNC-Agent.exe`. The first launch creates `config.json` automatically.
 2. With the Agent service stopped, enter the Gateway **Host** and **Gateway port** (default `8080`). Use the same `Token` on both ends. Choosing **Start** saves the host and port.
 3. Place UltraVNC 1.8.3.1's `x64/repeater.exe` and the locally generated `settings2.txt` in `Repeater`. Enable Mode I and match its Viewer port to `CPort`. [UltraVNC Repeater setup](https://uvnc.com/docs/ultravnc-repeater.html)
-4. Open `VNC123-Agent.exe`, choose **Start**, and approve the Windows UAC prompt. Choose **Logs** to see service and tunnel logs.
+4. Open `EZ_VNC-Agent.exe`, choose **Start**, and approve the Windows UAC prompt. Choose **Logs** to see service and tunnel logs.
 
 | Setting | Purpose |
 | --- | --- |
@@ -76,10 +76,10 @@ The service launcher is in [Source/Launcher](Source/Launcher); the tunnel is in 
 
 ## Related projects
 
-[VNC123-Gateway](https://github.com/s46991555/VNC123-Gateway) · [VNC123-Server](https://github.com/s46991555/VNC123-Server) · [VNC123-Viewer](https://github.com/s46991555/VNC123-Viewer)
+[EZ_VNC-Gateway](https://github.com/s46991555/EZ_VNC-Gateway) · [EZ_VNC-Server](https://github.com/s46991555/EZ_VNC-Server) · [EZ_VNC-Viewer](https://github.com/s46991555/EZ_VNC-Viewer)
 
 ## License and attribution
 
-VNC123's own code is licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. Commercial use, modification, and redistribution are allowed. Preserve the copyright and license notices when redistributing and provide Corresponding Source as required by GPLv3. The original project author is **s46991555**. Third-party components retain their applicable licenses. [License](LICENSE) · [Attribution and third-party notices](NOTICE)
+EZ_VNC's own code is licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. Commercial use, modification, and redistribution are allowed. Preserve the copyright and license notices when redistributing and provide Corresponding Source as required by GPLv3. The original project author is **s46991555**. Third-party components retain their applicable licenses. [License](LICENSE) · [Attribution and third-party notices](NOTICE)
 
 The Windows ZIP includes `LICENSE`, `NOTICE`, and `SOURCE-CODE.txt`. GitHub Releases provide source downloads for the matching version and source archives for the bundled native components. The UltraVNC Repeater used by Agent is available under its upstream license.
