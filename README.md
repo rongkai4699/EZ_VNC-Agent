@@ -9,7 +9,7 @@
 
 Windows x64 的 VNC 隧道代理。主動連線到 EZ_VNC-Gateway，管理本機 UltraVNC 1.8.3.1 Repeater，並將 Viewer 的連線轉送到目標 VNC Server。
 
-**[下載 Windows x64](https://github.com/s46991555/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip)** · [Releases 與 SHA-256](https://github.com/s46991555/EZ_VNC-Agent/releases) · [建置狀態](https://github.com/s46991555/EZ_VNC-Agent/actions/workflows/release.yml)
+**[下載 Windows x64](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip)** · [Releases 與 SHA-256](https://github.com/rongkai4699/EZ_VNC-Agent/releases) · [建置狀態](https://github.com/rongkai4699/EZ_VNC-Agent/actions/workflows/release.yml)
 
 ![Agent 控制台顯示 Gateway Host、服務狀態與日誌按鈕](docs/screenshots/main-window.jpg)
 
@@ -44,7 +44,7 @@ Viewer 連到 Gateway 的 TCP `5901`。Agent 從內網經防火牆主動連到 G
 
 ## 相容性與音訊
 
-Agent 透過 UltraVNC Repeater 的 Mode I 將 TCP 連線轉送到目標。目標可以是 EZ_VNC-Server 或其他能與 Viewer 協商標準 RFB 和驗證方式的 VNC Server。可用功能取決於連線兩端。 [VNC Server 相容性](https://github.com/s46991555/EZ_VNC-Viewer#vnc-server-相容性)
+Agent 透過 UltraVNC Repeater 的 Mode I 將 TCP 連線轉送到目標。目標可以是 EZ_VNC-Server 或其他能與 Viewer 協商標準 RFB 和驗證方式的 VNC Server。可用功能取決於連線兩端。 [VNC Server 相容性](https://github.com/rongkai4699/EZ_VNC-Viewer#vnc-server-相容性)
 
 使用 EZ_VNC-Server 與 EZ_VNC-Viewer 時，Agent 可透過同一條 Gateway／Agent 隧道路徑轉送畫面與系統音訊。Repeater 需能連到 Server 的桌面埠（預設 TCP `5900`）和音訊埠（預設 TCP `5910`）。
 
@@ -78,10 +78,10 @@ python scripts/build_release.py
 
 ## 相關專案
 
-[EZ_VNC-Gateway](https://github.com/s46991555/EZ_VNC-Gateway) · [EZ_VNC-Server](https://github.com/s46991555/EZ_VNC-Server) · [EZ_VNC-Viewer](https://github.com/s46991555/EZ_VNC-Viewer)
+[EZ_VNC-Gateway](https://github.com/rongkai4699/EZ_VNC-Gateway) · [EZ_VNC-Server](https://github.com/rongkai4699/EZ_VNC-Server) · [EZ_VNC-Viewer](https://github.com/rongkai4699/EZ_VNC-Viewer)
 
 ## 授權與作者
 
-EZ_VNC 自有程式碼採用 **GNU General Public License v3.0（GPL-3.0-only）**，允許商業使用、修改與再散布。散布時須依 GPL v3 保留版權及授權聲明，並依條款提供對應原始碼。原始專案作者署名為 **rongkai** (`s46991555`)。第三方元件依各自的授權條款提供。 [授權全文](LICENSE) · [作者與第三方聲明](NOTICE)
+EZ_VNC 自有程式碼採用 **GNU General Public License v3.0（GPL-3.0-only）**，允許商業使用、修改與再散布。散布時須依 GPL v3 保留版權及授權聲明，並依條款提供對應原始碼。原始專案作者署名為 **rongkai** (`rongkai4699`)。第三方元件依各自的授權條款提供。 [授權全文](LICENSE) · [作者與第三方聲明](NOTICE)
 
 Windows 下載套件包含 `LICENSE`、`NOTICE` 與 `SOURCE-CODE.txt`。GitHub Release 提供對應版本的原始碼下載與隨附原生元件的來源檔案。 Agent 所需的 UltraVNC Repeater 依其上游授權提供。

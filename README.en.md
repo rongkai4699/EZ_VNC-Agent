@@ -9,7 +9,7 @@
 
 A Windows x64 VNC tunnel agent. It connects outbound to EZ_VNC-Gateway and manages a local UltraVNC 1.8.3.1 Repeater to forward Viewer connections to the target VNC server.
 
-**[Download Windows x64](https://github.com/s46991555/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip)** · [Releases and SHA-256](https://github.com/s46991555/EZ_VNC-Agent/releases) · [Build status](https://github.com/s46991555/EZ_VNC-Agent/actions/workflows/release.yml)
+**[Download Windows x64](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip)** · [Releases and SHA-256](https://github.com/rongkai4699/EZ_VNC-Agent/releases) · [Build status](https://github.com/rongkai4699/EZ_VNC-Agent/actions/workflows/release.yml)
 
 ![EZ_VNC-Agent window with the English language option selected](docs/screenshots/main-window.en.jpg)
 
@@ -42,7 +42,7 @@ Viewer connects to Gateway on TCP `5901`. Agent initiates an outbound connection
 
 ## Compatibility and audio
 
-The Agent forwards TCP connections to the target through UltraVNC Repeater Mode I. The target can be EZ_VNC-Server or another VNC server that agrees on standard RFB and authentication with the viewer. Available features depend on both endpoints. [VNC server compatibility](https://github.com/s46991555/EZ_VNC-Viewer/blob/main/README.en.md#vnc-server-compatibility)
+The Agent forwards TCP connections to the target through UltraVNC Repeater Mode I. The target can be EZ_VNC-Server or another VNC server that agrees on standard RFB and authentication with the viewer. Available features depend on both endpoints. [VNC server compatibility](https://github.com/rongkai4699/EZ_VNC-Viewer/blob/main/README.en.md#vnc-server-compatibility)
 
 With EZ_VNC-Server and EZ_VNC-Viewer, the Agent can forward the desktop and system audio over the same Gateway/Agent route. The Repeater must be able to reach the Server's desktop port (TCP `5900` by default) and audio port (TCP `5910` by default).
 
@@ -76,10 +76,10 @@ The service launcher is in [Source/Launcher](Source/Launcher); the tunnel is in 
 
 ## Related projects
 
-[EZ_VNC-Gateway](https://github.com/s46991555/EZ_VNC-Gateway) · [EZ_VNC-Server](https://github.com/s46991555/EZ_VNC-Server) · [EZ_VNC-Viewer](https://github.com/s46991555/EZ_VNC-Viewer)
+[EZ_VNC-Gateway](https://github.com/rongkai4699/EZ_VNC-Gateway) · [EZ_VNC-Server](https://github.com/rongkai4699/EZ_VNC-Server) · [EZ_VNC-Viewer](https://github.com/rongkai4699/EZ_VNC-Viewer)
 
 ## License and attribution
 
-EZ_VNC's own code is licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. Commercial use, modification, and redistribution are allowed. Preserve the copyright and license notices when redistributing and provide Corresponding Source as required by GPLv3. The original project author is **rongkai** (`s46991555`). Third-party components retain their applicable licenses. [License](LICENSE) · [Attribution and third-party notices](NOTICE)
+EZ_VNC's own code is licensed under the **GNU General Public License, version 3 only (GPL-3.0-only)**. Commercial use, modification, and redistribution are allowed. Preserve the copyright and license notices when redistributing and provide Corresponding Source as required by GPLv3. The original project author is **rongkai** (`rongkai4699`). Third-party components retain their applicable licenses. [License](LICENSE) · [Attribution and third-party notices](NOTICE)
 
 The Windows ZIP includes `LICENSE`, `NOTICE`, and `SOURCE-CODE.txt`. GitHub Releases provide source downloads for the matching version and source archives for the bundled native components. The UltraVNC Repeater used by Agent is available under its upstream license.
