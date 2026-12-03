@@ -1,3 +1,10 @@
+<div align="right">
+<details>
+<summary>Language · 繁體中文</summary>
+<a href="README.md">繁體中文</a> · <a href="README.en.md">English</a>
+</details>
+</div>
+
 # VNC123-Agent
 
 Windows x64 的 VNC 隧道代理。主動連線到 Gateway，並透過本機 UltraVNC Repeater 轉送到 VNC Server。
@@ -7,6 +14,8 @@ Windows x64 的 VNC 隧道代理。主動連線到 Gateway，並透過本機 Ult
 ![Agent 控制台顯示 Gateway Host、服務狀態與日誌按鈕](docs/screenshots/main-window.jpg)
 
 *畫面使用示範 Gateway 主機名稱。*
+
+表單右上角可選擇 **繁體中文** 或 **English**。預設為繁體中文，切換後會自動儲存並在下次開啟時套用。升級時可保留 `Data/ui-language.txt` 以沿用設定。
 
 ## 功能
 
