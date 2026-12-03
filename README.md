@@ -79,3 +79,9 @@ python scripts/build_release.py
 ## 相關專案
 
 [VNC123-Gateway](https://github.com/s46991555/VNC123-Gateway) · [VNC123-Server](https://github.com/s46991555/VNC123-Server) · [VNC123-Viewer](https://github.com/s46991555/VNC123-Viewer)
+
+## 授權與作者
+
+VNC123 自有程式碼採用 **GNU General Public License v3.0（GPL-3.0-only）**，允許商業使用、修改與再散布。散布時須依 GPL v3 保留版權及授權聲明，並依條款提供對應原始碼。原始專案作者署名為 **s46991555**。第三方元件依各自的授權條款提供。 [授權全文](LICENSE) · [作者與第三方聲明](NOTICE)
+
+Windows 下載套件包含 `LICENSE`、`NOTICE` 與 `SOURCE-CODE.txt`。GitHub Release 提供對應版本的原始碼下載與隨附原生元件的來源檔案。 Agent 所需的 UltraVNC Repeater 依其上游授權提供。
