@@ -1,0 +1,14 @@
+{
+  "Role": "B",
+  "AHost": "127.0.0.1",
+  "TunnelPort": 8080,
+  "LocalPort": 15900,
+  "CHost": "127.0.0.1",
+  "CPort": 5901,
+  "Token": "",
+  "UseTls": false,
+  "UseFraming": true,
+  "UseHttp": true,
+  "EnableStreaming": true,
+  "TunnelWorkers": 16
+}
