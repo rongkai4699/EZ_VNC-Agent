@@ -1,21 +1,47 @@
 # VNC123-Agent
 
-Windows x64 的隧道代理，連到 Gateway 並管理 UltraVNC Repeater。
+Windows x64 的 VNC 隧道代理。主動連線到 Gateway，並透過本機 UltraVNC Repeater 轉送到 VNC Server。
 
-## 編譯 Windows x64 Release
+**[下載 Windows x64](https://github.com/s46991555/VNC123-Agent/releases/latest/download/VncAgent-win-x64.zip)** · [Releases 與 SHA-256](https://github.com/s46991555/VNC123-Agent/releases) · [建置狀態](https://github.com/s46991555/VNC123-Agent/actions/workflows/release.yml)
 
-需要 Rust stable MSVC、Visual Studio 2022 C++ 工具、Windows SDK、Python 3.11 以上、.NET 9 SDK。
+![Agent 控制台顯示 Gateway Host、服務狀態與日誌按鈕](docs/screenshots/main-window.jpg)
+
+*畫面使用示範 Gateway 主機名稱。*
+
+## 功能
+
+- Agent 主動連到 Gateway，兩端使用相同的隨機 Token。
+- 使用 HTTP 模式時，可與支援串流的 Gateway 透過 WebSocket 傳輸，並相容 HTTP 輪詢。
+- 透過 Windows 服務管理本機 Repeater 和隧道程序，可在控制台啟動、停止、刪除服務及查看日誌。
+
+## 快速部署
+
+1. 解壓縮 ZIP，在程式同一個資料夾將 `config.example.json` 複製為 `config.json`。
+2. 將 `AHost` 設為 Gateway 的 IP 或主機名稱，並填入與 Gateway 相同的 `Token`。Host 也可以在 Agent 服務停止時透過控制台修改。
+3. 將 UltraVNC 1.8.3.1 的 `x64/repeater.exe` 放入 `Repeater` 資料夾，使用 Mode I，並在當地建立 `settings2.txt`。Mode I 接收埠須與 `CPort` 一致。 [UltraVNC 的 Repeater 設定](https://uvnc.com/docs/ultravnc-repeater.html)
+4. 執行 `Start.exe`，按下「啟動」，並依 Windows UAC 提示授權。服務和隧道日誌可透過「Log」開啟。
+
+| 設定 | 用途 |
+| --- | --- |
+| `AHost` | Gateway 的 IP 或主機名稱 |
+| `TunnelPort` | Gateway 的 HTTP 入口，範例為 `8080` |
+| `CHost`、`CPort` | 本機 Repeater 的接收位置，範例為 `127.0.0.1:5901` |
+| `Token` | Gateway 和 Agent 共用的隧道驗證值 |
+
+HTTP 模式適用於受信任的私有網路或 VPN。升級前先停止服務，更新時沿用本機部署設定與 Repeater 資料。完整操作說明見 [USAGE.md](USAGE.md)。
+
+## 本機建置與發佈
+
+需要 Rust stable MSVC、Visual Studio 2022 C++ 工具、Windows SDK、Python 3.11 以上，以及 .NET 9 SDK。
 
 ~~~powershell
 python scripts/build_release.py
 ~~~
 
-程式會執行測試，將 VncAgent-win-x64.zip、SHA256SUMS.txt 及適用的原生來源封存寫入 Release/packages/。Windows x64 壓縮檔和校驗清單可從 [GitHub Releases](https://github.com/s46991555/VNC123-Agent/releases/latest) 下載。推送 v* 標籤時，GitHub Actions 會測試、建置並發佈 Release。手動建置的產物可從該次 Actions 的 Artifacts 下載。
+完成後，Windows x64 ZIP、SHA-256 清單會寫入 `Release/packages/`。推送 `v*` 版本標籤會觸發 GitHub Actions，測試和建置成功後發佈對應的 Release。手動建置的產物可從該次 Actions 的 Artifacts 下載。
 
-本專案包含 Source/Launcher 與 Source/Tunnel，兩份共用程式碼在 Agent 和 Gateway 庫內皆可獨立建置。Tunnel 沿用 .NET 9.0.23。 [.NET 9 支援狀態](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
+服務啟動器位於 [Source/Launcher](Source/Launcher)，隧道位於 [Source/Tunnel](Source/Tunnel)。Tunnel 沿用 .NET 9.0.23。 [.NET 9 支援狀態](https://dotnet.microsoft.com/en-us/download/dotnet/9.0)
 
-## 部署
+## 相關專案
 
-解壓縮後，將 config.example.json 複製成 config.json。填入 Gateway 的 AHost 和共用 Token。將 UltraVNC 1.8.3.1 的 x64/repeater.exe 及本機產生的 settings2.txt 放入 Repeater 資料夾。Repeater 的 Mode I 接收埠須和 CPort 相同。最後執行 Start.exe，透過 Windows UAC 註冊服務。 [Repeater 設定](https://uvnc.com/docs/ultravnc-repeater.html)
-
-升級前先停止既有服務或關閉 Viewer，並保留部署電腦上的 config.json、憑證與資料。
+[VNC123-Gateway](https://github.com/s46991555/VNC123-Gateway) · [VNC123-Server](https://github.com/s46991555/VNC123-Server) · [VNC123-Viewer](https://github.com/s46991555/VNC123-Viewer)
