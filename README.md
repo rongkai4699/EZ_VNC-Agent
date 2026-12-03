@@ -17,6 +17,18 @@ Windows x64 的 VNC 隧道代理。主動連線到 VNC123-Gateway，管理本機
 
 表單右上角可選擇 **繁體中文** 或 **English**。預設為繁體中文，切換後會自動儲存並在下次開啟時套用。升級時可保留 `Data/ui-language.txt` 以沿用設定。
 
+## 流量路徑
+
+~~~mermaid
+flowchart LR
+    Viewer["VNC123-Viewer"] -->|"TCP 5901"| Gateway["VNC123-Gateway"]
+    Gateway <-->|"HTTP／WebSocket TCP 8080"| Firewall["防火牆"]
+    Firewall <--> Agent["VNC123-Agent"]
+    Agent -->|"UltraVNC Mode I Repeater"| Server["VNC Server"]
+~~~
+
+Viewer 連到 Gateway 的 TCP `5901`。Agent 從內網經防火牆主動連到 Gateway 的 TCP `8080`，隧道建立後會雙向傳輸資料。這兩個埠號皆為預設值。Agent 透過本機 UltraVNC Mode I Repeater 連到 Server，桌面預設走 TCP `5900`，VNC123 系統音訊預設走 TCP `5910`。
+
 ## 功能
 
 - Agent 主動連到 Gateway，兩端使用相同的隨機 Token。

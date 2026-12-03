@@ -15,6 +15,18 @@ A Windows x64 VNC tunnel agent. It connects outbound to VNC123-Gateway and manag
 
 Choose **繁體中文** or **English** from the top-right menu. Traditional Chinese is the default. Your choice applies immediately and is restored the next time you open the application. Keep `Data/ui-language.txt` when upgrading to retain the setting.
 
+## Connection path
+
+~~~mermaid
+flowchart LR
+    Viewer["VNC123-Viewer"] -->|"TCP 5901"| Gateway["VNC123-Gateway"]
+    Gateway <-->|"HTTP / WebSocket TCP 8080"| Firewall["Firewall"]
+    Firewall <--> Agent["VNC123-Agent"]
+    Agent -->|"UltraVNC Mode I Repeater"| Server["VNC Server"]
+~~~
+
+Viewer connects to Gateway on TCP `5901`. Agent initiates an outbound connection through the firewall to Gateway on TCP `8080`. After the tunnel is established, traffic flows in both directions. Both Gateway ports are defaults. Agent reaches Server through the local UltraVNC Mode I Repeater. The default Server ports are TCP `5900` for the desktop and TCP `5910` for VNC123 system audio.
+
 ## Features
 
 - The Agent connects to the Gateway using a shared random token.
