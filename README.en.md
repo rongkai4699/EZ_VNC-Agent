@@ -9,7 +9,7 @@
 
 A Windows x64 VNC tunnel agent that connects to the Gateway and relays traffic to a VNC Server through a local UltraVNC Repeater.
 
-**[Download Windows x64](https://github.com/s46991555/VNC123-Agent/releases/latest/download/VncAgent-win-x64.zip)** · [Releases and SHA-256](https://github.com/s46991555/VNC123-Agent/releases) · [Build status](https://github.com/s46991555/VNC123-Agent/actions/workflows/release.yml)
+**[Download Windows x64](https://github.com/s46991555/VNC123-Agent/releases/latest/download/VNC123-Agent-win-x64.zip)** · [Releases and SHA-256](https://github.com/s46991555/VNC123-Agent/releases) · [Build status](https://github.com/s46991555/VNC123-Agent/actions/workflows/release.yml)
 
 ![VNC123-Agent window with the English language option selected](docs/screenshots/main-window.en.jpg)
 
@@ -26,7 +26,7 @@ Choose **繁體中文** or **English** from the top-right menu. Traditional Chin
 1. Extract the ZIP and copy `config.example.json` to `config.json` in the application folder.
 2. Set `AHost` to the Gateway address or hostname. Use the same `Token` on the Gateway and the Agent. Change the Host in the launcher while the service is stopped.
 3. Place UltraVNC 1.8.3.1's `x64/repeater.exe` and the locally generated `settings2.txt` in `Repeater`. Enable Mode I and match its Viewer port to `CPort`. [UltraVNC Repeater setup](https://uvnc.com/docs/ultravnc-repeater.html)
-4. Open `Start.exe`, choose **Start**, and approve the Windows UAC prompt. Choose **Logs** to see service and tunnel logs.
+4. Open `VNC123-Agent.exe`, choose **Start**, and approve the Windows UAC prompt. Choose **Logs** to see service and tunnel logs.
 
 | Setting | Purpose |
 | --- | --- |

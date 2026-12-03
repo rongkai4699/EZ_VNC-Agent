@@ -1,1 +1,1 @@
-Start-Process -FilePath (Join-Path $PSScriptRoot 'Start.exe') -WorkingDirectory $PSScriptRoot
+Start-Process -FilePath (Join-Path $PSScriptRoot 'VNC123-Agent.exe') -WorkingDirectory $PSScriptRoot
