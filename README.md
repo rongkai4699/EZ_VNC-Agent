@@ -1,4 +1,4 @@
-# VncAgent
+# VNC123-Agent
 
 Windows x64 的隧道代理，連到 Gateway 並管理 UltraVNC Repeater。
 

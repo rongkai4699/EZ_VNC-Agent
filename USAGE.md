@@ -1,4 +1,4 @@
-# VNC Agent 啟動器
+# VNC123-Agent 啟動器
 
 新安裝請先依部署說明建立 `config.json`、填入 Gateway 位址與 Token，並配置本機 Repeater。
 
