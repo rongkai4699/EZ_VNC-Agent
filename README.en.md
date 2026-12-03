@@ -9,7 +9,9 @@
 
 A Windows x64 VNC tunnel agent. It connects outbound to EZ_VNC-Gateway and manages a local UltraVNC 1.8.3.1 Repeater to forward Viewer connections to the target VNC server.
 
-**[Download Windows x64](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip)** · [Releases and SHA-256](https://github.com/rongkai4699/EZ_VNC-Agent/releases) · [Build status](https://github.com/rongkai4699/EZ_VNC-Agent/actions/workflows/release.yml)
+**[Download Windows setup](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-Setup-win-x64.exe)** · [Portable ZIP](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip) · [Releases and SHA-256](https://github.com/rongkai4699/EZ_VNC-Agent/releases) · [Build status](https://github.com/rongkai4699/EZ_VNC-Agent/actions/workflows/release.yml)
+
+Setup requires administrator privileges and adds a Start menu shortcut. Choose Start in the manager to register the service. Stop the service before upgrading. If you registered it, choose Delete service before uninstalling. Setup preserves configuration in the installation directory.
 
 ![EZ_VNC-Agent window with the English language option selected](docs/screenshots/main-window.en.jpg)
 

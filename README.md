@@ -9,7 +9,9 @@
 
 Windows x64 的 VNC 隧道代理。主動連線到 EZ_VNC-Gateway，管理本機 UltraVNC 1.8.3.1 Repeater，並將 Viewer 的連線轉送到目標 VNC Server。
 
-**[下載 Windows x64](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip)** · [Releases 與 SHA-256](https://github.com/rongkai4699/EZ_VNC-Agent/releases) · [建置狀態](https://github.com/rongkai4699/EZ_VNC-Agent/actions/workflows/release.yml)
+**[下載 Windows 安裝檔](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-Setup-win-x64.exe)** · [便攜 ZIP](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip) · [Releases 與 SHA-256](https://github.com/rongkai4699/EZ_VNC-Agent/releases) · [建置狀態](https://github.com/rongkai4699/EZ_VNC-Agent/actions/workflows/release.yml)
+
+安裝檔需系統管理員權限，並會建立開始功能表捷徑。服務在程式內按「啟動」時才註冊。更新前請先停止服務；若曾註冊服務，解除安裝前請在程式內按「刪除服務」。原安裝資料夾的設定會保留。
 
 ![Agent 控制台顯示 Gateway Host、服務狀態與日誌按鈕](docs/screenshots/main-window.jpg)
 
