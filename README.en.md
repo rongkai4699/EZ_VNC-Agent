@@ -49,7 +49,7 @@ With VNC123-Server and VNC123-Viewer, the Agent can forward the desktop and syst
 ## Quick start
 
 1. Extract the ZIP and open `VNC123-Agent.exe`. The first launch creates `config.json` automatically.
-2. Set `AHost` to the Gateway address or hostname. Use the same `Token` on the Gateway and the Agent. Change the Host in the launcher while the service is stopped.
+2. With the Agent service stopped, enter the Gateway **Host** and **Gateway port** (default `8080`). Use the same `Token` on both ends. Choosing **Start** saves the host and port.
 3. Place UltraVNC 1.8.3.1's `x64/repeater.exe` and the locally generated `settings2.txt` in `Repeater`. Enable Mode I and match its Viewer port to `CPort`. [UltraVNC Repeater setup](https://uvnc.com/docs/ultravnc-repeater.html)
 4. Open `VNC123-Agent.exe`, choose **Start**, and approve the Windows UAC prompt. Choose **Logs** to see service and tunnel logs.
 

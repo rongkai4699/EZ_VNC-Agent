@@ -1,11 +1,5 @@
-use crate::app::*;
 use crate::language::t;
-use std::{
-    fs::{self, OpenOptions},
-    io::Write,
-    net::Ipv4Addr,
-    time::{SystemTime, UNIX_EPOCH},
-};
+use std::net::Ipv4Addr;
 
 pub fn normalize_host(value: &str) -> Result<String, String> {
     let value = value.trim();
@@ -46,63 +40,14 @@ pub fn normalize_host(value: &str) -> Result<String, String> {
     }
     Ok(value.to_ascii_lowercase())
 }
-impl AppSpec {
-    pub fn save_agent_host(&mut self, value: &str) -> Result<(), String> {
-        if self.role != "B" {
-            return Err(t(
-                "只有 VncAgent 可以設定 Host",
-                "Only VncAgent can set the host.",
-            )
-            .into());
-        }
-        let host = normalize_host(value)?;
-        let path = self.dir.join("config.json");
-        let mut config = read_json(&path)?;
-        if config["Role"].as_str() != Some("B") {
-            return Err(t(
-                "設定檔角色已變更，請重新開啟啟動器",
-                "The configured role changed. Reopen the launcher.",
-            )
-            .into());
-        }
-        if config["AHost"].as_str() == Some(&host) {
-            self.config = config;
-            return Ok(());
-        }
-        config["AHost"] = serde_json::Value::String(host);
-        let data = serde_json::to_vec_pretty(&config).map_err(|e| e.to_string())?;
-        let nonce = SystemTime::now()
-            .duration_since(UNIX_EPOCH)
-            .unwrap_or_default()
-            .as_nanos();
-        let temporary = self
-            .dir
-            .join(format!(".config-host-{}-{nonce}.tmp", std::process::id()));
-        let result = (|| -> Result<(), String> {
-            let mut file = OpenOptions::new()
-                .write(true)
-                .create_new(true)
-                .open(&temporary)
-                .map_err(|e| format!("Host 設定無法寫入：{e}"))?;
-            file.write_all(&data)
-                .and_then(|_| file.sync_all())
-                .map_err(|e| format!("Host 設定儲存失敗：{e}"))?;
-            drop(file);
-            fs::rename(&temporary, &path).map_err(|e| format!("Host 設定替換失敗：{e}"))?;
-            Ok(())
-        })();
-        if result.is_err() {
-            let _ = fs::remove_file(&temporary);
-        }
-        result?;
-        self.config = config;
-        self.log("Gateway Host 設定已更新");
-        Ok(())
-    }
-}
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::app::{read_json, AppSpec};
+    use std::{
+        fs,
+        time::{SystemTime, UNIX_EPOCH},
+    };
     #[test]
     fn accepts_ipv4_and_dns_without_command_or_url_syntax() {
         assert_eq!(normalize_host(" 10.54.171.186 ").unwrap(), "10.54.171.186");
@@ -126,7 +71,7 @@ mod tests {
         }
     }
     #[test]
-    fn save_updates_only_ahost_and_reloads_latest_settings() {
+    fn save_updates_host_and_optional_port_together() {
         let nonce = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
@@ -149,14 +94,22 @@ mod tests {
             custom_name: true,
             config: serde_json::json!({}),
         };
-        spec.save_agent_host("New-Gateway.example").unwrap();
+        assert!(spec
+            .save_network_settings(Some("New-Gateway.example"), Some("65536"))
+            .is_err());
+        assert_eq!(read_json(&dir.join("config.json")).unwrap(), original);
+        spec.save_network_settings(Some("New-Gateway.example"), Some("18443"))
+            .unwrap();
         let actual = read_json(&dir.join("config.json")).unwrap();
         let mut expected = original;
         expected["AHost"] = serde_json::json!("new-gateway.example");
+        expected["TunnelPort"] = serde_json::json!(18443);
         assert_eq!(actual, expected);
         assert_eq!(spec.config, expected);
         spec.role = "A".into();
-        assert!(spec.save_agent_host("another-host").is_err());
+        assert!(spec
+            .save_network_settings(Some("another-host"), None)
+            .is_err());
         assert_eq!(read_json(&dir.join("config.json")).unwrap(), expected);
         fs::remove_file(dir.join("config.json")).unwrap();
         fs::remove_file(dir.join("Logs/service.log")).unwrap();

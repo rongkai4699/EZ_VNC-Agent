@@ -62,25 +62,7 @@ fn main() {
             let result = if !privilege::is_elevated() {
                 Err("Administrator privileges are required to manage the service".into())
             } else {
-                (|| -> Result<String, String> {
-                    if let Some(index) = args.iter().position(|s| s == "--host") {
-                        if action != "start" {
-                            return Err("Host can only be saved while starting the Agent".into());
-                        }
-                        let host = args.get(index + 1).ok_or("Missing Host value")?;
-                        let normalized = host::normalize_host(host)?;
-                        let current = manager::inspect(&spec)?;
-                        if current.installed
-                            && current.state
-                                != windows_sys::Win32::System::Services::SERVICE_STOPPED
-                            && spec.config["AHost"].as_str() != Some(&normalized)
-                        {
-                            return Err("Stop the Agent service before changing Host".into());
-                        }
-                        spec.save_agent_host(&normalized)?;
-                    }
-                    manager::perform(&spec, action)
-                })()
+                manage(&mut spec, action, &args)
             };
             if let Some(j) = args.iter().position(|s| s == "--operation") {
                 let id = args.get(j + 1).ok_or("Missing operation id")?;
@@ -113,4 +95,57 @@ fn main() {
         }
         std::process::exit(1);
     }
+}
+
+fn manage(spec: &mut AppSpec, action: &str, args: &[String]) -> Result<String, String> {
+    use crate::language::t;
+    use windows_sys::Win32::System::Services::SERVICE_STOPPED;
+
+    let lock_name = if spec.role == "A" {
+        "gateway.lock"
+    } else {
+        "agent.lock"
+    };
+    let path = spec.dir.join("Logs/Operations").join(lock_name);
+    let _lock = logging::Lock::acquire(&path).map_err(|error| {
+        format!(
+            "{} {error}",
+            t(
+                "無法鎖定服務管理作業。",
+                "Could not lock service management."
+            )
+        )
+    })?;
+
+    let setting = |flag: &str| -> Result<Option<&str>, String> {
+        args.iter()
+            .position(|value| value == flag)
+            .map(|index| {
+                args.get(index + 1)
+                    .map(String::as_str)
+                    .ok_or_else(|| format!("Missing {flag} value"))
+            })
+            .transpose()
+    };
+    let host = setting("--host")?.map(host::normalize_host).transpose()?;
+    let port = setting("--tunnel-port")?;
+    if host.is_some() || port.is_some() {
+        if action != "start" {
+            return Err("Tunnel settings can only be saved when starting the service".into());
+        }
+        let current = manager::inspect(spec)?;
+        spec.config = read_json(&spec.dir.join("config.json"))?;
+        if current.installed
+            && current.state != SERVICE_STOPPED
+            && (port.is_some() || host.as_deref() != spec.config["AHost"].as_str())
+        {
+            return Err(t(
+                "請先停止服務再修改主機或隧道連接埠。",
+                "Stop the service before changing the host or tunnel port.",
+            )
+            .into());
+        }
+        spec.save_network_settings(host.as_deref(), port)?;
+    }
+    manager::perform(spec, action)
 }

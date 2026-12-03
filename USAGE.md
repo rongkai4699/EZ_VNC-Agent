@@ -38,9 +38,9 @@ start.cmd 與舊 start-repeater.ps1 也已改為開啟此 UI。
 兩邊 VNC123-Agent.exe 使用相同的 Rust 原始碼，位於 Source/Launcher。
 
 
-## Host
+## 主機與 Gateway 連接埠
 
-Host 是 Gateway 的 IP 或主機名稱，不包含 http:// 或連接埠。先停止服務，在 Host 輸入框修改，再按啟動。完成 Windows UAC 授權後，程式會更新 `config.json` 的 `AHost`，並以新設定啟動。服務執行中時輸入框會停用。
+服務停止時可在表單設定「主機」與「Gateway 連接埠」。主機填 Gateway 的 IP 或主機名稱，埠號填 Gateway 的隧道連接埠（預設 `8080`，可填 `1–65535`）。按「啟動」並完成 Windows UAC 授權後，程式會將兩個欄位存入 `config.json` 的 `AHost` 和 `TunnelPort`。
 
 
 ## Log
