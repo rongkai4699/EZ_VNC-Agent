@@ -1,6 +1,6 @@
 # VNC123-Agent 啟動器
 
-新安裝請先依部署說明建立 `config.json`、填入 Gateway 位址與 Token，並配置本機 Repeater。
+首次執行 VNC123-Agent.exe 時會自動建立 `config.json`。請填入 Gateway 位址與相同的 Token，並配置本機 Repeater。
 
 使用 `UseHttp=true` 時，新版 Agent 會在 Gateway 宣告支援時嘗試用原有的 Gateway 埠建立二進位 WebSocket 串流。
 舊版 Gateway 或擋下 WebSocket 升級的網路會使用 v7 HTTP 輪詢。若要手動比較，可在 Agent 的 `config.json` 設定 `"EnableStreaming": false` 並重啟服務。

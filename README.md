@@ -25,7 +25,7 @@ Windows x64 的 VNC 隧道代理。主動連線到 Gateway，並透過本機 Ult
 
 ## 快速部署
 
-1. 解壓縮 ZIP，在程式同一個資料夾將 `config.example.json` 複製為 `config.json`。
+1. 解壓縮 ZIP 並執行 `VNC123-Agent.exe`，首次開啟會自動建立 `config.json`。
 2. 將 `AHost` 設為 Gateway 的 IP 或主機名稱，並填入與 Gateway 相同的 `Token`。Host 也可以在 Agent 服務停止時透過控制台修改。
 3. 將 UltraVNC 1.8.3.1 的 `x64/repeater.exe` 放入 `Repeater` 資料夾，使用 Mode I，並在當地建立 `settings2.txt`。Mode I 接收埠須與 `CPort` 一致。 [UltraVNC 的 Repeater 設定](https://uvnc.com/docs/ultravnc-repeater.html)
 4. 執行 `VNC123-Agent.exe`，按下「啟動」，並依 Windows UAC 提示授權。服務和隧道日誌可透過「Log」開啟。
