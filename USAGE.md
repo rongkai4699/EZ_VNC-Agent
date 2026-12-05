@@ -2,6 +2,8 @@
 
 首次執行 EZ_VNC-Agent.exe 時會自動建立 `config.json`。請填入 Gateway 位址與相同的 Token，並配置本機 Repeater。
 
+下載套件包含修正過的 UltraVNC Repeater。當某台 VNC Server 重啟而使重連暫時等候時，Repeater 會獨立處理其他連線。升級請先停止 Agent 服務，更新 `Repeater/repeater.exe`，保留 `Repeater/settings2.txt`，再啟動服務。
+
 使用 `UseHttp=true` 時，新版 Agent 會在 Gateway 宣告支援時嘗試用原有的 Gateway 埠建立二進位 WebSocket 串流。
 舊版 Gateway 或擋下 WebSocket 升級的網路會使用 v7 HTTP 輪詢。若要手動比較，可在 Agent 的 `config.json` 設定 `"EnableStreaming": false` 並重啟服務。
 Agent 的 `Logs/VncTunnel.log` 中，`WebSocket forwarding session` 表示該次連線採用串流，`HTTP forwarding session` 表示使用輪詢。

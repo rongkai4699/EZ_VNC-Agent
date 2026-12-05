@@ -47,11 +47,13 @@ def unpack_portable(product, output):
     with ZipFile(PACKAGES / f"{product}-win-x64.zip") as archive:
         for member in archive.namelist():
             path = PurePosixPath(member)
+            parts = tuple(part.casefold() for part in path.parts[1:])
             if (
                 not path.parts or path.parts[0] != product or "\\" in member
                 or ":" in member or ".." in path.parts
-                or any(part.casefold() in {"config.json", "data", "logs", "repeater"}
-                       for part in path.parts[1:])
+                or any(part in {"config.json", "data", "logs"} for part in parts)
+                or ("repeater" in parts and
+                    (product != "EZ_VNC-Agent" or parts != ("repeater", "repeater.exe")))
             ):
                 raise ValueError(f"Unexpected installer input: {member}")
         archive.extractall(output)

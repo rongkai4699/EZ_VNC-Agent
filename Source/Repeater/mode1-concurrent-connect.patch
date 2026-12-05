@@ -1,0 +1,459 @@
+diff --git a/repeater/mode12_listener.cpp b/repeater/mode12_listener.cpp
+index de69338..1f9378b 100644
+--- a/repeater/mode12_listener.cpp
++++ b/repeater/mode12_listener.cpp
+@@ -9,6 +9,7 @@
+ //
+ 
+ 
++#include <new>
+ #include "repeater.h"
+ 
+ void error( const char *fmt, ... );
+@@ -117,47 +118,84 @@ MatchIpRule(const char *rule, const struct in_addr *addr)
+            rule_addr.sin_addr.s_addr == addr->s_addr;
+ }
+ 
+-SOCKET
+-open_connection( const char *host, u_short port )
++// Keep the destination policy with the request after it leaves the listener.
++struct Mode1Request {
++    SOCKET viewer;
++    char host[256];
++    u_short port;
++    int allow;
++    int refuse;
++    int allowCount;
++    int refuseCount;
++    char allowRules[50][25];
++    char refuseRules[50][25];
++};
++
++static bool connect_with_timeout(SOCKET socket, const sockaddr_in& address)
++{
++    u_long nonblocking = 1;
++    if (ioctlsocket(socket, FIONBIO, &nonblocking) == SOCKET_ERROR)
++        return false;
++
++    if (connect(socket, reinterpret_cast<const sockaddr*>(&address), sizeof(address)) == SOCKET_ERROR) {
++        if (WSAGetLastError() != WSAEWOULDBLOCK)
++            return false;
++
++        fd_set writable, failed;
++        FD_ZERO(&writable);
++        FD_ZERO(&failed);
++        FD_SET(socket, &writable);
++        FD_SET(socket, &failed);
++        timeval timeout = {8, 0};
++        if (select(0, NULL, &writable, &failed, &timeout) <= 0 ||
++            !FD_ISSET(socket, &writable) || FD_ISSET(socket, &failed))
++            return false;
++    }
++
++    nonblocking = 0;
++    return ioctlsocket(socket, FIONBIO, &nonblocking) == 0;
++}
++
++static SOCKET open_connection(Mode1Request& request)
+ {
+ 	BOOL found;
+ 	int i;
+     SOCKET s;
+     struct sockaddr_in saddr;
+ 
+-    if (local_resolve (host, &saddr, NULL) < 0) {
+-	error("can't resolve hostname: %s\n", host);
+-	return SOCKET_ERROR;
++    if (local_resolve (request.host, &saddr, NULL) < 0) {
++	error("can't resolve hostname: %s\n", request.host);
++	return INVALID_SOCKET;
+     }
+-    saddr.sin_port = htons(port);
++    saddr.sin_port = htons(request.port);
+ 
+-    debug("connecting to %s:%u\n", inet_ntoa(saddr.sin_addr), port);
++    debug("connecting to %s:%u\n", inet_ntoa(saddr.sin_addr), request.port);
+ 	found=FALSE;
+-	if (!saved_allow) found=TRUE;
++	if (!request.allow) found=TRUE;
+ 	else
+ 	{
+-		for (i=0;i<rule1;i++)
++		for (i=0;i<request.allowCount;i++)
+ 		{
+ 			TCHAR myhost[256]="";
+ 			int myport=0;
+-			if (ParseDisplay(temp1[i], sizeof(temp1[i]), myhost, 255, &myport))
++			if (ParseDisplay(request.allowRules[i], sizeof(request.allowRules[i]), myhost, 255, &myport))
+ 			{
+ 				// Exact resolved-IP match or explicit subnet rule (CIDR,
+ 				// wildcard or leading-octet range, see MatchIpRule).  A bare
+ 				// string prefix no longer matches e.g. 10.0.0.150 when only
+ 				// 10.0.0.1 was listed; use 10.0.0.0/24 or 10.0.0.* instead.
+-				if (port == myport && MatchIpRule(myhost, &saddr.sin_addr))
++				if (request.port == myport && MatchIpRule(myhost, &saddr.sin_addr))
+ 					found=TRUE;
+ 			}
+ 		}
+ 	}
+-	if (saved_refuse)
++	if (request.refuse)
+ 	{
+-		for (i=0;i<rule2;i++)
++		for (i=0;i<request.refuseCount;i++)
+ 		{
+ 			TCHAR myhost[256]="";
+ 			int myport=0;
+-			if (ParseDisplay(temp2[i], sizeof(temp2[i]), myhost, 255, &myport))
++			if (ParseDisplay(request.refuseRules[i], sizeof(request.refuseRules[i]), myhost, 255, &myport))
+ 			{
+ 				// Port-insensitive, as before: a refused host or subnet is
+ 				// refused regardless of the requested port.
+@@ -166,22 +204,74 @@ open_connection( const char *host, u_short port )
+ 			}
+ 		}
+ 	}
+-	if (!found) return SOCKET_ERROR;
++	if (!found) return INVALID_SOCKET;
+     s = socket( AF_INET, SOCK_STREAM, 0 );
++    if (s == INVALID_SOCKET) return INVALID_SOCKET;
+ 	// NAGLE
+ 	const int one = 1;
+ 	setsockopt(s, IPPROTO_TCP, TCP_NODELAY, (char *)&one, sizeof(one));
+ 
+-    if ( connect( s, (struct sockaddr *)&saddr, sizeof(saddr))
+-	 == SOCKET_ERROR) {
+-	debug( "connect() failed.\n");
+-	return SOCKET_ERROR;
++    if (!connect_with_timeout(s, saddr)) {
++        debug("Unable to connect to Mode I destination %s:%u\n", request.host, request.port);
++        closesocket(s);
++        return INVALID_SOCKET;
+     }
+     return s;
+ }
+ 
++// Bound pending destination attempts. Established relays release this slot.
++static volatile LONG pendingMode1Connections = 0;
++static const LONG maxPendingMode1Connections = 32;
++
++static DWORD WINAPI connect_mode1(LPVOID parameter)
++{
++    Mode1Request* request = static_cast<Mode1Request*>(parameter);
++    SOCKET viewer = request->viewer;
++    SOCKET target = open_connection(*request);
++    delete request;
++    InterlockedDecrement(&pendingMode1Connections);
++    if (target == INVALID_SOCKET) {
++        closesocket(viewer);
++        return 0;
++    }
++
++    relay_mode1(viewer, target);
++    return 0;
++}
++
++static void start_mode1(SOCKET viewer, const char* host, u_short port)
++{
++    if (InterlockedIncrement(&pendingMode1Connections) > maxPendingMode1Connections) {
++        InterlockedDecrement(&pendingMode1Connections);
++        closesocket(viewer);
++        return;
++    }
++
++    Mode1Request* request = new (std::nothrow) Mode1Request{};
++    if (request) {
++        request->viewer = viewer;
++        strcpy_s(request->host, host);
++        request->port = port;
++        request->allow = saved_allow;
++        request->refuse = saved_refuse;
++        request->allowCount = min(rule1, static_cast<int>(_countof(temp1)));
++        request->refuseCount = min(rule2, static_cast<int>(_countof(temp2)));
++        memcpy(request->allowRules, temp1, sizeof(temp1));
++        memcpy(request->refuseRules, temp2, sizeof(temp2));
++
++        HANDLE thread = CreateThread(NULL, 0, connect_mode1, request, 0, NULL);
++        if (thread) {
++            CloseHandle(thread);
++            return;
++        }
++        delete request;
++    }
++    InterlockedDecrement(&pendingMode1Connections);
++    closesocket(viewer);
++}
++
+ HANDLE hmode12listener=NULL;
+-int sock=0;
++SOCKET sock=0;
+ 
+ DWORD WINAPI mode12listener(LPVOID lpParam)
+ 	{
+@@ -191,21 +281,20 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
+ 		struct sockaddr_in client;
+ 		int socklen;
+ 		const int one = 1;
+-		int connection;
++		SOCKET connection;
+ 		rfbProtocolVersionMsg pv;
+ 		TCHAR proxyadress[256]="";
+ 		TCHAR remotehost[256]="";
+ 		int remoteport;
+ 		SOCKET  local_in;				/* Local input */
+ 		SOCKET  local_out;				/* Local output */
+-		SOCKET  remote;
+ 		mystruct teststruct = {};
+ 		DWORD dwThreadId;
+ 		BOOL found2;
+ 		char *ip_peer;
+ 		
+ 		sock = socket (PF_INET, SOCK_STREAM, 0);
+-		if (sock < 0) fatal("socket() failed, errno=%d\n", socket_errno());
++		if (sock == INVALID_SOCKET) fatal("socket() failed, errno=%d\n", socket_errno());
+ 		else debug("socket() initialized\n");
+ 	
+ 		setsockopt(sock, IPPROTO_TCP, TCP_NODELAY, (char *)&one, sizeof(one));
+@@ -216,7 +305,7 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
+ 		if (bind (sock, (struct sockaddr *) &name, sizeof (name)) < 0)
+ 				fatal ("bind() failed, errno=%d\n", socket_errno());
+ 		else debug ("bind() succeded to port %i\n",saved_portA);
+-		if (listen( sock, 1) < 0)
++		if (listen( sock, SOMAXCONN) < 0)
+ 			fatal ("listen() failed, errno=%d\n", socket_errno());
+ 		else debug ("listen() succeded\n");
+ 	    socklen = sizeof(client);
+@@ -229,9 +318,8 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
+ 			memset(pv,0,sizeof(pv));
+ 	//		debug ("Waiting for Viewer connection...\n");
+ 			connection = accept( sock, (struct sockaddr*)&client, &socklen);
+-			Sleep(1000);
+ 			ip_peer=inet_ntoa(client.sin_addr);
+-			if ( connection < 0 )
++			if ( connection == INVALID_SOCKET )
+ 			{
+ 				debug ("accept() failed, errno=%d\n", socket_errno());
+ 				debug ("Check if port is not already in use port=%i ",saved_portA);
+@@ -370,21 +458,8 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
+ 					}
+ 				else if (saved_mode1)
+ 				{
+-				remote = open_connection (dest_host, dest_port);
+-					if ( remote == SOCKET_ERROR )
+-					{
+-						debug( "Unable to connect to destination host, errno=%d\n",socket_errno());
+-						closesocket(connection);
+-						goto end;
+-					}
+-				debug("connected\n");
+-				debug ("start relaying.\n");
+-				teststruct.local_in=local_in;
+-				teststruct.local_out=local_out;
+-				teststruct.remote=remote;
+-				CreateThread(NULL,0,do_repeater,(LPVOID)&teststruct,0,&dwThreadId);
++					start_mode1(local_in, dest_host, dest_port);
+ 				}
+-					//do_repeater(local_in, local_out, remote);
+ 			}
+ 	end:;
+    
+diff --git a/repeater/repeater.h b/repeater/repeater.h
+index 6c32c14..1768609 100644
+--- a/repeater/repeater.h
++++ b/repeater/repeater.h
+@@ -65,11 +65,12 @@ typedef char rfbProtocolVersionMsg[13];
+ void debug( const char *fmt, ... );
+ void fatal( const char *fmt, ... );
+ BOOL ParseDisplay(LPTSTR display, int size, LPTSTR phost, int hostlen, int *pport) ;
+-int WriteExact(int sock, char *buf, int len);
+-int ReadExact(int sock, char *buf, int len);
++int WriteExact(SOCKET sock, char *buf, int len);
++int ReadExact(SOCKET sock, char *buf, int len);
+ 
+ DWORD WINAPI do_repeater_wait(LPVOID lpParam);
+ DWORD WINAPI do_repeater(LPVOID lpParam);
++void relay_mode1(SOCKET viewer, SOCKET target);
+ 
+ void Start_server_listenThread();
+ void Start_mode12listenerThread();
+diff --git a/repeater/resources.rc b/repeater/resources.rc
+index 0fb3037..cb17244 100644
+--- a/repeater/resources.rc
++++ b/repeater/resources.rc
+@@ -176,7 +176,7 @@ END
+ //
+ 
+ VS_VERSION_INFO VERSIONINFO
+- FILEVERSION 1,6,0,0
++ FILEVERSION 1,6,0,1
+  PRODUCTVERSION 1,6,0,0
+  FILEFLAGSMASK 0x3fL
+ #ifdef _DEBUG
+@@ -194,7 +194,7 @@ BEGIN
+         BEGIN
+             VALUE "CompanyName", " "
+             VALUE "FileDescription", "distributer"
+-            VALUE "FileVersion", "1.6.0.0"
++            VALUE "FileVersion", "1.6.0.1"
+             VALUE "InternalName", "distributer"
+             VALUE "LegalCopyright", "Copyright © 2002-2025 UltraVNC Team Members. All Rights Reserved."
+             VALUE "OriginalFilename", "distributer.exe"
+diff --git a/repeater/socket_functions.cpp b/repeater/socket_functions.cpp
+index 231c6a5..42c0c5f 100644
+--- a/repeater/socket_functions.cpp
++++ b/repeater/socket_functions.cpp
+@@ -87,7 +87,7 @@ BOOL ParseDisplay(LPTSTR display, int size, LPTSTR phost, int hostlen, int *ppor
+ }*/
+ 
+ int
+-WriteExact(int sock, char *buf, int len)
++WriteExact(SOCKET sock, char *buf, int len)
+ {
+     int n;
+ 	
+@@ -106,7 +106,7 @@ WriteExact(int sock, char *buf, int len)
+     return 1;
+ }
+ 
+-int ReadExact(int sock, char *buf, int len)
++int ReadExact(SOCKET sock, char *buf, int len)
+ {
+     int n;
+     while (len > 0) {
+@@ -303,7 +303,7 @@ error:
+     return 0;
+ }
+ 
+-DWORD WINAPI do_repeater(LPVOID lpParam)
++static DWORD relay_repeater(pmystruct inout, bool mode1)
+ {
+ 	char	start_msg[100];
+ 	char	stop_msg[100];
+@@ -337,7 +337,6 @@ DWORD WINAPI do_repeater(LPVOID lpParam)
+ 	int nummer;
+ 	int viewer_nummer;
+ 	int server_nummer;
+-	pmystruct inout=(pmystruct)lpParam;
+     local_in=inout->local_in;
+ 	local_out=inout->local_out;
+ 	remote=inout->remote;
+@@ -368,21 +367,24 @@ DWORD WINAPI do_repeater(LPVOID lpParam)
+ 
+ 	lbuf_len = 0;
+     rbuf_len = 0;
+-	Viewers[viewer_nummer].recvbytes=0;
+-	Viewers[viewer_nummer].sendbytes=0;
+-	if (inout->server) 
+-	{
+-		memcpy(lbuf,Viewers[viewer_nummer].preloadbuffer,Viewers[viewer_nummer].size_buffer);
+-		lbuf_len=Viewers[viewer_nummer].size_buffer;
+-		Viewers[viewer_nummer].size_buffer=0;
+-		LogStats_server(code,viewer_nummer);
+-	}
+-	else
+-	{
+-		memcpy(lbuf,Servers[server_nummer].preloadbuffer,Servers[server_nummer].size_buffer);
+-		lbuf_len=Servers[server_nummer].size_buffer;
+-		Servers[server_nummer].size_buffer=0;
+-		LogStats_viewer(code,server_nummer);
++	// Mode I has no entries in the Mode II pairing tables.
++	if (!mode1) {
++		Viewers[viewer_nummer].recvbytes=0;
++		Viewers[viewer_nummer].sendbytes=0;
++		if (inout->server)
++		{
++			memcpy(lbuf,Viewers[viewer_nummer].preloadbuffer,Viewers[viewer_nummer].size_buffer);
++			lbuf_len=Viewers[viewer_nummer].size_buffer;
++			Viewers[viewer_nummer].size_buffer=0;
++			LogStats_server(code,viewer_nummer);
++		}
++		else
++		{
++			memcpy(lbuf,Servers[server_nummer].preloadbuffer,Servers[server_nummer].size_buffer);
++			lbuf_len=Servers[server_nummer].size_buffer;
++			Servers[server_nummer].size_buffer=0;
++			LogStats_viewer(code,server_nummer);
++		}
+ 	}
+ 	if ( 0 < lbuf_len ) {
+ 	    if (inout->server) len = send(remote, lbuf, lbuf_len, 0);
+@@ -394,7 +396,7 @@ DWORD WINAPI do_repeater(LPVOID lpParam)
+ 		goto error;
+ 	    } else if ( 0 < len ) {
+ 		/* move data on to top of buffer */
+-		Viewers[viewer_nummer].sendbytes+=len;
++		if (!mode1) Viewers[viewer_nummer].sendbytes+=len;
+ 		lbuf_len -= len;
+ 		if ( 0 < lbuf_len )
+ 		    memcpy( lbuf, lbuf+len, lbuf_len );
+@@ -450,14 +452,15 @@ DWORD WINAPI do_repeater(LPVOID lpParam)
+ 	    } else if ( len == -1 ) {
+ 		if (socket_errno() != ECONNRESET) {
+ 		    /* error */
+-		    fatal("recv() faield, %d\n", socket_errno());
++		    if (mode1) debug("Mode I recv() failed, %d\n", socket_errno());
++		    else fatal("recv() faield, %d\n", socket_errno());
+ 			goto error;
+ 		} else {
+ 		    debug("ECONNRESET detected\n");
+ 			goto error;
+ 		}
+ 	    } else {
+-		Viewers[viewer_nummer].recvbytes +=len;
++		if (!mode1) Viewers[viewer_nummer].recvbytes +=len;
+ 		temp_bytes+=len;
+ 		if ( 1 < f_debug )		/* more verbose */
+ 		    report_bytes( "<<<", rbuf, rbuf_len);
+@@ -493,7 +496,7 @@ DWORD WINAPI do_repeater(LPVOID lpParam)
+ 		goto error;
+ 	    } else if ( 0 < len ) {
+ 		/* move data on to top of buffer */
+-		Viewers[viewer_nummer].sendbytes+=len;
++		if (!mode1) Viewers[viewer_nummer].sendbytes+=len;
+ 		temp_bytes+=len;
+ 		lbuf_len -= len;
+ 		if ( 0 < lbuf_len )
+@@ -522,7 +525,7 @@ DWORD WINAPI do_repeater(LPVOID lpParam)
+ 		{
+ 			stop=timeGetTime();
+ 			measure_counter=0;
+-			if ((stop-start)>0) Viewers[nummer].average=temp_bytes*1000/(stop-start)/1000;
++			if (!mode1 && (stop-start)>0) Viewers[nummer].average=temp_bytes*1000/(stop-start)/1000;
+ 			temp_bytes=0;
+ 		}
+ 
+@@ -547,7 +550,7 @@ error:
+ 	_itoa_s(st.wSecond,buf,10);
+ 	strcat_s(stop_msg,buf);
+ 	strcat_s(stop_msg," ");
+-	LogStats_access(start_msg,stop_msg,code,viewer_nummer,server_nummer,Viewers[viewer_nummer].sendbytes+Viewers[viewer_nummer].recvbytes);
++	if (!mode1) LogStats_access(start_msg,stop_msg,code,viewer_nummer,server_nummer,Viewers[viewer_nummer].sendbytes+Viewers[viewer_nummer].recvbytes);
+ 	//LogStats(code,recvbytes,sendbytes);
+ 	f_remote = 0;			/* no more read from socket */
+ 	f_local = 0;
+@@ -557,7 +560,23 @@ error:
+ 	closesocket(remote);
+ 	local_in=0;
+ 	remote=0;
+-	Remove_server_list(Servers[server_nummer].code);
+-	Remove_viewer_list(Viewers[viewer_nummer].code);
++	if (!mode1) {
++		Remove_server_list(Servers[server_nummer].code);
++		Remove_viewer_list(Viewers[viewer_nummer].code);
++	}
+     return 0;
+ }
++
++DWORD WINAPI do_repeater(LPVOID parameter)
++{
++    return relay_repeater(static_cast<pmystruct>(parameter), false);
++}
++
++void relay_mode1(SOCKET viewer, SOCKET target)
++{
++    mystruct session{};
++    session.local_in = viewer;
++    session.local_out = viewer;
++    session.remote = target;
++    relay_repeater(&session, true);
++}

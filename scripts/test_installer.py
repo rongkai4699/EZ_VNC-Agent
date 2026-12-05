@@ -13,6 +13,7 @@ SILENT = ["/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART"]
 
 def smoke(product):
     viewer = product == "EZ_VNC-Viewer"
+    agent = product == "EZ_VNC-Agent"
     if viewer:
         base = Path(os.environ["LOCALAPPDATA"]) / "Programs/EZ_VNC"
     else:
@@ -23,11 +24,18 @@ def smoke(product):
 
     setup = PACKAGES / f"{product}-Setup-win-x64.exe"
     executable = directory / f"{product}.exe"
+    repeater = directory / "Repeater/repeater.exe"
+    repeater_config = repeater.with_name("settings2.txt")
     install = [setup, "/SP-", *SILENT]
     subprocess.run(install, check=True, timeout=180)
     try:
         with ZipFile(PACKAGES / f"{product}-win-x64.zip") as package:
             assert executable.read_bytes() == package.read(f"{product}/{product}.exe")
+            if agent:
+                repeater_bytes = package.read(f"{product}/Repeater/repeater.exe")
+                assert repeater.read_bytes() == repeater_bytes
+                assert not repeater_config.exists()
+                repeater_config.write_bytes(b"local repeater configuration\n")
         marker = directory / "ez-vnc-installed.ini"
         assert marker.is_file() != viewer
         config = directory / "config.json"
@@ -49,6 +57,9 @@ def smoke(product):
         subprocess.run(install, check=True, timeout=180)
         assert config.read_text(encoding="utf-8") == '{"InstallerTest": true}\n'
         assert data.read_text(encoding="ascii") == "en\n"
+        if agent:
+            assert repeater.read_bytes() == repeater_bytes
+            assert repeater_config.read_bytes() == b"local repeater configuration\n"
     finally:
         uninstallers = list(directory.glob("unins*.exe"))
         if len(uninstallers) != 1:
@@ -61,6 +72,9 @@ def smoke(product):
     assert not marker.exists()
     assert config.read_text(encoding="utf-8") == '{"InstallerTest": true}\n'
     assert data.read_text(encoding="ascii") == "en\n"
+    if agent:
+        assert not repeater.exists()
+        assert repeater_config.read_bytes() == b"local repeater configuration\n"
     print(f"{product}: installed, repaired, and uninstalled; user settings preserved")
 
 

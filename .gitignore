@@ -48,6 +48,7 @@ Logs/
 # Versioned native source archives
 *.zip
 *.tar.gz
+!/Source/Repeater/UltraVNC-1.8.3.4-Repeater-source.zip
 !/VncServer/Source/Suite/NativeCore/ServerWebResources.zip
 !/VncServer/Source/ThirdParty/UltraVNC-1.8.3.1-source.zip
 !/VncServer/Source/ThirdParty/UltraVNC-1.8.3.1-Suite-0.4.26-source.zip

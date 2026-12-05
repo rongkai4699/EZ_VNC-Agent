@@ -7,7 +7,7 @@
 
 # EZ_VNC-Agent
 
-Windows x64 的 VNC 隧道代理。主動連線到 EZ_VNC-Gateway，管理本機 UltraVNC 1.8.3.1 Repeater，並將 Viewer 的連線轉送到目標 VNC Server。
+Windows x64 的 VNC 隧道代理。主動連線到 EZ_VNC-Gateway，管理本機 UltraVNC Repeater，並將 Viewer 的連線轉送到目標 VNC Server。
 
 **[下載 Windows 安裝檔](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-Setup-win-x64.exe)** · [便攜 ZIP](https://github.com/rongkai4699/EZ_VNC-Agent/releases/latest/download/EZ_VNC-Agent-win-x64.zip) · [Releases 與 SHA-256](https://github.com/rongkai4699/EZ_VNC-Agent/releases) · [建置狀態](https://github.com/rongkai4699/EZ_VNC-Agent/actions/workflows/release.yml)
 
@@ -43,6 +43,7 @@ Viewer 連到 Gateway 的 TCP `5901`。Agent 從內網經防火牆主動連到 G
 - Agent 主動連到 Gateway，兩端使用相同的隨機 Token。
 - 使用 HTTP 模式時，可與支援串流的 Gateway 透過 WebSocket 傳輸，並相容 HTTP 輪詢。
 - 透過 Windows 服務管理本機 Repeater 和隧道程序，可在控制台啟動、停止、刪除服務及查看日誌。
+- Repeater 的 Mode I 獨立處理各個目標的連線請求。在重啟中的主機仍等候重連時，其他主機的連線可以繼續建立。
 
 ## 相容性與音訊
 
@@ -54,7 +55,7 @@ Agent 透過 UltraVNC Repeater 的 Mode I 將 TCP 連線轉送到目標。目標
 
 1. 解壓縮 ZIP 並執行 `EZ_VNC-Agent.exe`，首次開啟會自動建立 `config.json`。
 2. Agent 服務停止時，在表單填入 Gateway 的「主機」與「Gateway 連接埠」（預設 `8080`），並在 `config.json` 填入兩端共用的 `Token`。按「啟動」會儲存主機和埠號。
-3. 將 UltraVNC 1.8.3.1 的 `x64/repeater.exe` 放入 `Repeater` 資料夾，使用 Mode I，並在當地建立 `settings2.txt`。Mode I 接收埠須與 `CPort` 一致。 [UltraVNC 的 Repeater 設定](https://uvnc.com/docs/ultravnc-repeater.html)
+3. 使用套件隨附的 `Repeater/repeater.exe` 啟用 Mode I，並在當地建立 `Repeater/settings2.txt`。Mode I 接收埠須與 `CPort` 一致。 [UltraVNC 的 Repeater 設定](https://uvnc.com/docs/ultravnc-repeater.html)
 4. 執行 `EZ_VNC-Agent.exe`，按下「啟動」，並依 Windows UAC 提示授權。服務和隧道日誌可透過「Log」開啟。
 
 | 設定 | 用途 |
@@ -64,7 +65,7 @@ Agent 透過 UltraVNC Repeater 的 Mode I 將 TCP 連線轉送到目標。目標
 | `CHost`、`CPort` | 本機 Repeater 的接收位置，範例為 `127.0.0.1:5901` |
 | `Token` | Gateway 和 Agent 共用的隧道驗證值 |
 
-HTTP 模式適用於受信任的私有網路或 VPN。升級前先停止服務，更新時沿用本機部署設定與 Repeater 資料。完整操作說明見 [USAGE.md](USAGE.md)。
+HTTP 模式適用於受信任的私有網路或 VPN。升級前先停止 Agent 服務，更新程式與 `Repeater/repeater.exe`，保留 `config.json` 和 `Repeater/settings2.txt`，再啟動服務。 [完整操作說明](USAGE.md)
 
 ## 本機建置與發佈
 
@@ -86,4 +87,4 @@ python scripts/build_release.py
 
 EZ_VNC 自有程式碼採用 **GNU General Public License v3.0（GPL-3.0-only）**，允許商業使用、修改與再散布。散布時須依 GPL v3 保留版權及授權聲明，並依條款提供對應原始碼。原始專案作者署名為 **rongkai** (`rongkai4699`)。第三方元件依各自的授權條款提供。 [授權全文](LICENSE) · [作者與第三方聲明](NOTICE)
 
-Windows 下載套件包含 `LICENSE`、`NOTICE` 與 `SOURCE-CODE.txt`。GitHub Release 提供對應版本的原始碼下載與隨附原生元件的來源檔案。 Agent 所需的 UltraVNC Repeater 依其上游授權提供。
+Windows 下載套件包含 `LICENSE`、`NOTICE` 與 `SOURCE-CODE.txt`。隨附的 Repeater 以 UltraVNC 1.8.3.4 原始碼編譯，採用上游 GPL 授權。 [Repeater 原始碼與建置方式](Source/Repeater/README.txt)

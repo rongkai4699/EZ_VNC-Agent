@@ -13,6 +13,8 @@ from tempfile import TemporaryDirectory
 from urllib.request import urlopen
 from zipfile import ZIP_DEFLATED, ZipFile
 
+from build_repeater import build_repeater, package_repeater
+
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "Release"
 PACKAGES = OUTPUT / "packages"
@@ -20,6 +22,7 @@ PRODUCT = "VncAgent"
 LAUNCHER = ROOT / "Source/Launcher"
 SUITE = ROOT / "Source/Suite"
 THIRD_PARTY = SUITE.parent / "ThirdParty"
+REPEATER = ROOT / "Source/Repeater"
 TARGET = "x86_64-pc-windows-msvc"
 SUITE_BINS = ('VncViewer', 'VncMcp')
 DOTNET_VERSION = "9.0.23"
@@ -161,7 +164,7 @@ def release_source(product):
     )
 
 
-def package(destination, official_path, tunnel, cargo, env):
+def package(destination, official_path, tunnel, repeater, cargo, env):
     launcher = LAUNCHER / "target" / TARGET / "release/Start.exe"
     launcher_notices = rust_notices(LAUNCHER, cargo, env)
     runtime_notices = list(dotnet_notices())
@@ -186,6 +189,7 @@ def package(destination, official_path, tunnel, cargo, env):
             for name, path in runtime_notices:
                 archive.write(path, prefix + "Licenses/" + name)
             if product == "VncAgent":
+                package_repeater(archive, prefix, REPEATER, repeater)
                 for name in ("check-ports.cmd", "start-repeater.ps1"):
                     archive.write(base / name, prefix + name)
             else:
@@ -215,10 +219,13 @@ def main():
     env.pop("CARGO_TARGET_DIR", None)
     official_path = official_archive(args.official_archive) if PRODUCT != "VncAgent" else None
     tunnel = build(cargo, env, args.legacy_tunnel)
+    repeater = build_repeater(REPEATER, OUTPUT / "bin/repeater")
+    subprocess.run([sys.executable, str(REPEATER.parent / "test_repeater_reconnect.py"),
+                    "--tunnel", str(tunnel), "--repeater", str(repeater), "--polling"], check=True)
     PACKAGES.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=OUTPUT) as temp:
         staging = Path(temp)
-        package(staging, official_path, tunnel, cargo, env)
+        package(staging, official_path, tunnel, repeater, cargo, env)
         for archive in staging.glob("*.zip"):
             archive.replace(PACKAGES / archive.name)
         (staging / "SHA256SUMS.txt").replace(PACKAGES / "SHA256SUMS.txt")
