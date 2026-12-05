@@ -1,5 +1,5 @@
 diff --git a/repeater/mode12_listener.cpp b/repeater/mode12_listener.cpp
-index de69338..1f9378b 100644
+index de69338..bf491c1 100644
 --- a/repeater/mode12_listener.cpp
 +++ b/repeater/mode12_listener.cpp
 @@ -9,6 +9,7 @@
@@ -223,18 +223,19 @@ index de69338..1f9378b 100644
  			fatal ("listen() failed, errno=%d\n", socket_errno());
  		else debug ("listen() succeded\n");
  	    socklen = sizeof(client);
-@@ -229,9 +318,8 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
+@@ -229,9 +318,9 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
  			memset(pv,0,sizeof(pv));
  	//		debug ("Waiting for Viewer connection...\n");
  			connection = accept( sock, (struct sockaddr*)&client, &socklen);
 -			Sleep(1000);
++			if (saved_mode2) Sleep(1000);
  			ip_peer=inet_ntoa(client.sin_addr);
 -			if ( connection < 0 )
 +			if ( connection == INVALID_SOCKET )
  			{
  				debug ("accept() failed, errno=%d\n", socket_errno());
  				debug ("Check if port is not already in use port=%i ",saved_portA);
-@@ -370,21 +458,8 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
+@@ -370,21 +459,8 @@ DWORD WINAPI mode12listener(LPVOID lpParam)
  					}
  				else if (saved_mode1)
  				{
